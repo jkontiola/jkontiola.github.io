@@ -1,3 +1,4 @@
+
 const asset = filename => `assets/${filename}`;
 
 const projects = {
@@ -252,14 +253,7 @@ const projects = {
 // GLOBAL ELEMENTS
 // --------------------------------------------------
 
-const cards = [...document.querySelectorAll('.project-card[data-project]')];
-const order = cards.map(card => card.dataset.project).filter(id => Object.hasOwn(projects, id));
-let visibleOrder = [...order];
-const categories = {
-  genai: ['ai'], motion: ['3d'], architecture: ['3d'],
-  food: ['ai'], audiovisual: ['3d'], interiors: ['3d'],
-  ui: ['ui'], automation: ['ai'], brand: ['ai']
-};
+const order = Object.keys(projects);
 
 const overlay = document.getElementById('project-overlay');
 const dialog = overlay.querySelector('.project-dialog');
@@ -324,7 +318,6 @@ function playVideo(project, index) {
   );
 
   hero.replaceChildren(iframe);
-  iframe.focus({ preventScroll: true });
 
   document.querySelectorAll('.dialog-video-button').forEach(button => {
     button.setAttribute(
@@ -345,7 +338,6 @@ function renderProject(id) {
   if (!project) return;
 
   activeProject = id;
-  updateProjectNavigation();
 
 
   // TITLE AND METADATA
@@ -488,7 +480,6 @@ function renderProject(id) {
 
     // Hide missing images without showing broken icons.
     image.addEventListener('error', () => {
-      if (!figure.isConnected) return;
       figure.remove();
 
       if (!gallery.children.length) {
@@ -500,18 +491,7 @@ function renderProject(id) {
 
     caption.textContent = item.caption;
 
-    const fullImage = document.createElement('a');
-    fullImage.className = 'gallery-image-link';
-    fullImage.href = item.src;
-    fullImage.target = '_blank';
-    fullImage.rel = 'noopener noreferrer';
-    fullImage.setAttribute('aria-label', `View ${item.caption} at full size (opens in a new tab)`);
-    const indicator = document.createElement('span');
-    indicator.className = 'gallery-image-indicator';
-    indicator.setAttribute('aria-hidden', 'true');
-    indicator.textContent = '↗';
-    fullImage.append(image, indicator);
-    figure.append(fullImage, caption);
+    figure.append(image, caption);
     galleryItems.push(figure);
   });
 
@@ -550,10 +530,6 @@ function renderProject(id) {
   gallery.hidden = galleryItems.length === 0;
 
   scrollArea.scrollTop = 0;
-  scrollArea.classList.remove('project-enter');
-  // Re-trigger only a brief, local transition when changing projects.
-  void scrollArea.offsetWidth;
-  scrollArea.classList.add('project-enter');
 }
 
 
@@ -573,8 +549,7 @@ function openProject(id) {
 
   document.body.classList.add('modal-open');
 
-  document.getElementById('dialog-close').focus({ preventScroll: true });
-  backgroundRegions.forEach(region => { region.inert = true; });
+  document.getElementById('dialog-close').focus();
 }
 
 
@@ -585,11 +560,10 @@ function openProject(id) {
 function closeProject() {
   if (!overlay.classList.contains('is-open')) return;
 
-  backgroundRegions.forEach(region => { region.inert = false; });
-  document.body.classList.remove('modal-open');
-  if (lastFocused?.isConnected) lastFocused.focus({ preventScroll: true });
   overlay.classList.remove('is-open');
   overlay.setAttribute('aria-hidden', 'true');
+
+  document.body.classList.remove('modal-open');
 
   // Remove video players to stop playback.
 
@@ -600,134 +574,47 @@ function closeProject() {
 
   activeProject = null;
 
-  lastFocused = null;
+  if (lastFocused?.isConnected) {
+    lastFocused.focus();
+  }
 }
 
 
 // --------------------------------------------------
-// EDITORIAL INTERACTIONS — no dependencies or HTML changes
+// PROJECT CARD EVENTS
 // --------------------------------------------------
 
-const backgroundRegions = [...document.querySelectorAll('body > header, body > main, body > footer')];
-const workHeading = document.querySelector('.work .section-heading');
-const projectCount = workHeading.querySelector('span');
-projectCount.setAttribute('aria-live', 'polite');
-projectCount.setAttribute('aria-atomic', 'true');
-
-const filterBar = document.createElement('div');
-filterBar.className = 'project-filters';
-filterBar.setAttribute('role', 'group');
-filterBar.setAttribute('aria-label', 'Filter selected work');
-const filters = [
-  ['all', 'All work'], ['3d', '3D & motion'],
-  ['ai', 'Generative & automation'], ['ui', 'Interfaces']
-];
-const filterButtons = filters.map(([key, label]) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label;
-  button.dataset.filter = key;
-  button.setAttribute('aria-pressed', String(key === 'all'));
-  button.addEventListener('click', () => applyFilter(key));
-  return button;
-});
-filterBar.append(...filterButtons);
-workHeading.after(filterBar);
-
-function applyFilter(key) {
-  visibleOrder = order.filter(id => key === 'all' || categories[id]?.includes(key));
-  filterButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === key)));
-  cards.forEach(card => {
-    const show = visibleOrder.includes(card.dataset.project);
-    const wasHidden = card.hidden;
-    card.hidden = !show;
-    if (show && wasHidden) {
-      card.classList.remove('card-enter');
-      void card.offsetWidth;
-      card.classList.add('card-enter');
-    }
+document.querySelectorAll('[data-project]').forEach(card => {
+  card.addEventListener('click', () => {
+    openProject(card.dataset.project);
   });
-  const count = visibleOrder.length;
-  projectCount.textContent = `${count} ${count === 1 ? 'project' : 'projects'}`;
-}
-
-const revealObserver = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window
-  ? new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('card-enter');
-        revealObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.12 })
-  : null;
-
-cards.forEach(card => {
-  const id = card.dataset.project;
-  const info = card.querySelector('.project-info');
-  card.setAttribute('aria-haspopup', 'dialog');
-  const number = document.createElement('span');
-  number.className = 'project-number';
-  number.textContent = String(order.indexOf(id) + 1).padStart(2, '0');
-  number.setAttribute('aria-hidden', 'true');
-  const arrow = document.createElement('span');
-  arrow.className = 'project-arrow';
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = '↗';
-  info.prepend(number);
-  info.append(arrow);
-  card.addEventListener('click', () => openProject(id));
-  revealObserver?.observe(card);
 });
 
-// A quiet link from the introduction to the work, using the existing anchor.
-const workLink = document.createElement('a');
-workLink.className = 'intro-work-link';
-workLink.href = '#work';
-workLink.textContent = 'Explore selected work';
-const downArrow = document.createElement('span');
-downArrow.setAttribute('aria-hidden', 'true');
-downArrow.textContent = '↓';
-workLink.append(downArrow);
-document.querySelector('.intro-copy').append(workLink);
 
-const closeButton = document.getElementById('dialog-close');
-closeButton.addEventListener('click', closeProject);
-document.querySelector('[data-close-overlay]').addEventListener('click', closeProject);
+// --------------------------------------------------
+// CLOSE BUTTONS
+// --------------------------------------------------
 
-const nextButton = document.getElementById('next-project');
-const previousButton = document.createElement('button');
-previousButton.type = 'button';
-previousButton.id = 'previous-project';
-previousButton.textContent = '← Previous project';
-nextButton.textContent = 'Next project →';
-nextButton.before(previousButton);
-const navigationCount = document.createElement('span');
-navigationCount.className = 'dialog-project-count';
-previousButton.after(navigationCount);
-const headerCount = dialog.querySelector('.dialog-header > span');
-headerCount.setAttribute('aria-live', 'polite');
-headerCount.setAttribute('aria-atomic', 'true');
+document.getElementById('dialog-close')
+  .addEventListener('click', closeProject);
 
-function updateProjectNavigation() {
-  const index = visibleOrder.indexOf(activeProject);
-  const count = visibleOrder.length;
-  const label = `${String(index + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
-  navigationCount.textContent = label;
-  headerCount.textContent = `Project ${label}`;
-  previousButton.disabled = nextButton.disabled = count < 2;
-}
+document.querySelector('[data-close-overlay]')
+  .addEventListener('click', closeProject);
 
-function navigateProject(direction) {
-  if (visibleOrder.length < 2) return;
-  const index = visibleOrder.indexOf(activeProject);
-  const next = (index + direction + visibleOrder.length) % visibleOrder.length;
-  renderProject(visibleOrder[next]);
-  const heading = document.getElementById('dialog-title');
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
-}
-previousButton.addEventListener('click', () => navigateProject(-1));
-nextButton.addEventListener('click', () => navigateProject(1));
+
+// --------------------------------------------------
+// NEXT PROJECT
+// --------------------------------------------------
+
+document.getElementById('next-project')
+  .addEventListener('click', () => {
+    const index = order.indexOf(activeProject);
+
+    renderProject(
+      order[(index + 1) % order.length]
+    );
+  });
+
 
 // --------------------------------------------------
 // KEYBOARD ACCESSIBILITY
@@ -742,14 +629,6 @@ document.addEventListener('keydown', event => {
     return;
   }
 
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        event.target.closest('iframe, video, audio, input, textarea, select, [contenteditable]') ||
-        visibleOrder.length < 2) return;
-    event.preventDefault();
-    navigateProject(event.key === 'ArrowLeft' ? -1 : 1);
-    return;
-  }
   if (event.key !== 'Tab') return;
 
   const focusable = [
