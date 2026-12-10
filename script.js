@@ -1,4 +1,3 @@
-
 const asset = filename => `assets/${filename}`;
 
 const projects = {
