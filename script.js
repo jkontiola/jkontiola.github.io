@@ -122,32 +122,29 @@ const projects = {
     links: []
   },
 
-  interiors: {
-    title: 'Interior visualization',
-    client: '',
-    year: '2023',
-    hero: asset('interior-dining.jpeg'),
-    summary: 'A personal interior visualization project exploring how natural light, materials, textures and spatial composition shape the atmosphere and character of residential interiors.',    tags: ['3D', 'Interiors', 'Lighting'],
-    gallery: [
-      {
-        src: asset('interior-pink.jpeg'),
-        caption: 'Living room'
-      },
-      {
-        src: asset('interior-bedroom.jpeg'),
-        caption: 'Bedroom'
-      },
-      {
-        src: asset('interior-fireplace.jpeg'),
-        caption: 'Living room'
-      },
-      {
-        src: asset('interior-nook.jpeg'),
-        caption: 'Reading corner'
-      }
-    ],
-    links: []
-  },
+interiors: {
+  title: 'Interior visualization',
+  client: '',
+  year: '2023',
+  hero: asset('interior-dining.jpeg'),
+  summary: 'A personal interior visualization project exploring how natural light, materials, textures and spatial composition shape the atmosphere and character of residential interiors.',
+  tags: ['3D', 'Interiors', 'Lighting'],
+  gallery: [
+    {
+      src: asset('interior-pink.jpeg'),
+      caption: 'Living room'
+    },
+    {
+      src: asset('interior-fireplace.jpeg'),
+      caption: 'Living room'
+    },
+    {
+      src: asset('interior-nook.jpeg'),
+      caption: 'Reading corner'
+    }
+  ],
+  links: []
+},
 
   ui: {
     title: 'UI/UX prototypes',
