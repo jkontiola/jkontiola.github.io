@@ -1,3 +1,4 @@
+
 const asset = filename => `assets/${filename}`;
 
 const projects = {
@@ -252,7 +253,11 @@ const projects = {
 // GLOBAL ELEMENTS
 // --------------------------------------------------
 
-const order = Object.keys(projects);
+// Automatically follow the project order in index.html.
+const order = Array.from(
+  document.querySelectorAll('.project-card[data-project]'),
+  card => card.dataset.project
+);
 
 const overlay = document.getElementById('project-overlay');
 const dialog = overlay.querySelector('.project-dialog');
