@@ -1,4 +1,3 @@
-
 const asset = filename => `assets/${filename}`;
 
 const projects = {
@@ -43,7 +42,7 @@ const projects = {
     client: 'WSP Finland Oy',
     year: '2016–2026',
     hero: asset('architecture-film.jpeg'),
-    summary: '3D visualizations and animations for buildings, urban environments and infrastructure projects. My work at WSP Finland ranged from individual buildings and public spaces to large-scale urban development and transport projects. I worked throughout the visualization process, from preparing architectural and engineering models to creating final images and animations that help communicate how future environments will look and feel.',    tags: ['Urban planning', '3D', 'Animation'],
+    summary: '3D visualizations and animations for buildings, urban environments and infrastructure projects. My work at WSP Finland ranged from individual buildings and public spaces to large-scale urban development and transport projects. I worked throughout the visualization process, from preparing architectural and engineering models to creating final images and animations that help communicate how future environments will look and feel.',
     tags: ['Architecture', 'Urban planning', 'Infrastructure', '3D visualization', 'Animation'],
     gallery: [
       {
@@ -122,29 +121,29 @@ const projects = {
     links: []
   },
 
-interiors: {
-  title: 'Interior visualization',
-  client: '',
-  year: '2023',
-  hero: asset('interior-dining.jpeg'),
-  summary: 'A personal interior visualization project exploring how natural light, materials, textures and spatial composition shape the atmosphere and character of residential interiors.',
-  tags: ['3D', 'Interiors', 'Lighting'],
-  gallery: [
-    {
-      src: asset('interior-pink.jpeg'),
-      caption: 'Living room'
-    },
-    {
-      src: asset('interior-fireplace.jpeg'),
-      caption: 'Living room'
-    },
-    {
-      src: asset('interior-nook.jpeg'),
-      caption: 'Reading corner'
-    }
-  ],
-  links: []
-},
+  interiors: {
+    title: 'Interior visualization',
+    client: '',
+    year: '2023',
+    hero: asset('interior-dining.jpeg'),
+    summary: 'A personal interior visualization project exploring how natural light, materials, textures and spatial composition shape the atmosphere and character of residential interiors.',
+    tags: ['3D', 'Interiors', 'Lighting'],
+    gallery: [
+      {
+        src: asset('interior-pink.jpeg'),
+        caption: 'Living room'
+      },
+      {
+        src: asset('interior-fireplace.jpeg'),
+        caption: 'Living room'
+      },
+      {
+        src: asset('interior-nook.jpeg'),
+        caption: 'Reading corner'
+      }
+    ],
+    links: []
+  },
 
   ui: {
     title: 'UI/UX prototypes',
@@ -157,9 +156,7 @@ interiors: {
       'Prototyping',
       'AI-assisted development'
     ],
-
     gallery: [],
-
     videos: [
       {
         type: 'drive',
@@ -172,9 +169,7 @@ interiors: {
         label: 'Synthesizer demo'
       }
     ],
-
     embeddedVideos: [1],
-
     links: []
   },
 
@@ -182,7 +177,6 @@ interiors: {
     title: 'Media automation workflows',
     client: '',
     year: '2026',
-
     hero: asset('seasonal-workflow.jpeg'),
 
     summary: 'A node-based ComfyUI workflow for generating seasonal variations from a single food photograph. Using FLUX.2 Klein and image references, the process adapts lighting, colors, backgrounds and atmosphere to different seasons while preserving the original food subject and composition. The workflow demonstrates how generative AI can support consistent visual production, turning one source image into a coordinated series of campaign-ready variations.',
@@ -209,8 +203,6 @@ interiors: {
     title: 'Palette-guided image generation',
     client: '',
     year: '2026',
-
-    // Original logo and color palette as the first image.
     hero: asset('Logo_with%20colorpalette.jpeg'),
 
     summary: 'A ComfyUI-based generative image workflow designed to create visually consistent image series from a reference color palette. The process extracts dominant and supporting colors from an original logo and its color palette, using those colors to guide the generation of new images. Rather than reproducing the original logo or composition, the workflow allows subjects, shapes, materials, textures and visual styles to vary while maintaining a recognizable color identity. The resulting images demonstrate how a shared palette can connect otherwise different visual concepts, with potential applications in brand imagery, art direction and campaign production.',
@@ -223,7 +215,6 @@ interiors: {
       'Creative automation'
     ],
 
-    // Three generated examples without a duplicate logo.
     gallery: [
       {
         src: asset('palette-example-01.png'),
@@ -250,6 +241,7 @@ interiors: {
 // --------------------------------------------------
 
 // Automatically follow the project order in index.html.
+
 const order = Array.from(
   document.querySelectorAll('.project-card[data-project]'),
   card => card.dataset.project
@@ -362,12 +354,17 @@ function renderProject(id) {
   const heroImage = document.createElement('img');
 
   heroImage.src = project.hero;
-  heroImage.alt = project.title;
+
+  heroImage.alt = id === 'interiors'
+    ? 'Dining room'
+    : project.title;
 
   hero.replaceChildren(heroImage);
 
 
   // MAIN VIDEO PLAY BUTTON
+
+  let heroPlayButton = null;
 
   if (project.videos?.length) {
     const button = document.createElement('button');
@@ -383,6 +380,7 @@ function renderProject(id) {
       playVideo(project, 0);
     });
 
+    heroPlayButton = button;
     hero.append(button);
   }
 
@@ -459,7 +457,7 @@ function renderProject(id) {
 
 
   // --------------------------------------------------
-  // IMAGE GALLERY
+  // CLICKABLE IMAGE GALLERY
   // --------------------------------------------------
 
   const gallery = document.getElementById('dialog-gallery');
@@ -478,7 +476,8 @@ function renderProject(id) {
     image.src = item.src;
     image.alt = item.caption;
 
-    // Hide missing images without showing broken icons.
+    // Hide missing images without broken icons.
+
     image.addEventListener('error', () => {
       figure.remove();
 
@@ -491,6 +490,80 @@ function renderProject(id) {
 
     caption.textContent = item.caption;
 
+
+    // ENABLE IMAGE SELECTION
+
+    image.style.cursor = 'zoom-in';
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+
+    const updateImageLabel = () => {
+      image.setAttribute('aria-label', 'Enlarge ' + image.alt);
+    };
+
+    updateImageLabel();
+
+
+    // SWAP SELECTED IMAGE WITH LARGE HERO IMAGE
+
+    const selectImage = () => {
+      const previousSrc = heroImage.getAttribute('src');
+      const previousAlt = heroImage.alt;
+
+      // Display selected image in the large image area.
+
+      heroImage.src = image.getAttribute('src');
+      heroImage.alt = image.alt;
+
+      // Move previous large image into the gallery.
+
+      image.src = previousSrc;
+      image.alt = previousAlt;
+
+      caption.textContent = previousAlt;
+
+      updateImageLabel();
+
+
+      // Restore main image if a video is currently playing.
+
+      if (heroImage.parentElement !== hero) {
+        hero.replaceChildren(heroImage);
+
+        if (heroPlayButton) {
+          hero.append(heroPlayButton);
+        }
+
+        dialog.querySelectorAll('.dialog-video-button')
+          .forEach(button => {
+            button.setAttribute('aria-pressed', 'false');
+          });
+      }
+
+
+      // Smoothly return to the large image.
+
+      scrollArea.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    };
+
+
+    // MOUSE AND TOUCH SELECTION
+
+    image.addEventListener('click', selectImage);
+
+
+    // KEYBOARD SELECTION
+
+    image.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectImage();
+      }
+    });
+
     figure.append(image, caption);
     galleryItems.push(figure);
   });
@@ -499,9 +572,6 @@ function renderProject(id) {
   // --------------------------------------------------
   // ADDITIONAL EMBEDDED VIDEOS
   // --------------------------------------------------
-
-  // UI/UX synthesizer demo appears below the first video.
-  // Both videos can be played independently.
 
   (project.embeddedVideos || []).forEach(index => {
     const video = project.videos?.[index];
@@ -633,7 +703,7 @@ document.addEventListener('keydown', event => {
 
   const focusable = [
     ...dialog.querySelectorAll(
-      'button:not([disabled]), a[href], iframe'
+      'button:not([disabled]), a[href], iframe, img[role="button"][tabindex="0"]'
     )
   ].filter(el => el.getClientRects().length);
 
