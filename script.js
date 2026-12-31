@@ -39,12 +39,12 @@ const projects = {
   },
 
   architecture: {
-    title: 'Urban planning visualization',
+    title: 'Architectural and urban visualization',
     client: 'WSP Finland Oy',
     year: '2016–2026',
     hero: asset('architecture-film.jpeg'),
-    summary: 'Animated presentations, tram design and city-planning visuals.',
-    tags: ['Urban planning', '3D', 'Animation'],
+    summary: '3D visualizations and animations for buildings, urban environments and infrastructure projects. My work at WSP Finland ranged from individual buildings and public spaces to large-scale urban development and transport projects. I worked throughout the visualization process, from preparing architectural and engineering models to creating final images and animations that help communicate how future environments will look and feel.',    tags: ['Urban planning', '3D', 'Animation'],
+    tags: ['Architecture', 'Urban planning', 'Infrastructure', '3D visualization', 'Animation'],
     gallery: [
       {
         src: asset('tram-visualization.jpeg'),
