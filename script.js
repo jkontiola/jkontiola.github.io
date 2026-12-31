@@ -127,8 +127,7 @@ const projects = {
     client: '',
     year: '2023',
     hero: asset('interior-dining.jpeg'),
-    summary: 'An interior visualization project exploring materials, lighting and composition.',
-    tags: ['3D', 'Interiors', 'Lighting'],
+    summary: 'A personal interior visualization project exploring how natural light, materials, textures and spatial composition shape the atmosphere and character of residential interiors.',    tags: ['3D', 'Interiors', 'Lighting'],
     gallery: [
       {
         src: asset('interior-pink.jpeg'),
